@@ -1,0 +1,344 @@
+blueprint:
+  name: Alexa Timer for AWTRIX 0.3.0 beta (FR)
+  description: Minuteurs Alexa sur AWTRIX 3 et NG via MQTT. Version bêta.
+  domain: automation
+  input:
+    awtrix_devices:
+      name: Afficheurs AWTRIX (facultatif)
+      description: >-
+        Sélectionnez les afficheurs destinataires. Laissez vide pour détecter automatiquement tous les AWTRIX compatibles. Par défaut : liste vide.
+      default: []
+      selector:
+        device:
+          multiple: true
+          filter:
+          - integration: mqtt
+            manufacturer: Blueforcer
+    alexa_sensors:
+      name: Capteurs de minuteurs Alexa (facultatif)
+      description: >-
+        Sélectionnez uniquement les capteurs de minuteurs souhaités. Laissez vide pour la découverte automatique. Par défaut : liste vide.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+          - domain: sensor
+            device_class: timestamp
+    source:
+      name: Intégration Alexa (facultatif)
+      description: >-
+        auto : privilégie Alexa Media Player ; alexa_media : HACS uniquement ; alexa_devices : intégration native uniquement. Par défaut : auto.
+      default: auto
+      selector:
+        select:
+          options:
+          - auto
+          - alexa_media
+          - alexa_devices
+    routing:
+      name: Routage des minuteurs (facultatif)
+      description: >-
+        all : tous les afficheurs ; room : uniquement les afficheurs dans la même pièce Home Assistant que le capteur. Par défaut : all.
+      default: all
+      selector:
+        select:
+          options:
+          - all
+          - room
+    strategy:
+      name: Gestion des minuteurs simultanés (facultatif)
+      description: >-
+        nearest : prochaine échéance ; latest : dernier créé si connu ; rotation : alternance selon la durée d’affichage. Par défaut : nearest.
+      default: nearest
+      selector:
+        select:
+          options:
+          - nearest
+          - latest
+          - rotation
+    priority:
+      name: Affichage prioritaire (facultatif)
+      description: >-
+        Force la sélection de l’application à chaque actualisation active. Fonction expérimentale, peut interrompre la rotation normale. Par défaut : désactivé.
+      default: false
+      selector:
+        boolean: {}
+    icon_id:
+      name: Icône (facultatif)
+      description: >-
+        Identifiant de l’icône installée sur chaque afficheur. Videz le champ pour ne pas afficher d’icône. Par défaut : 76519.
+      default: '76519'
+      selector:
+        text: {}
+    color:
+      name: Couleur du texte (facultatif)
+      description: >-
+        Couleur normale du compte à rebours, hors alerte. Par défaut : bleu #0088FF.
+      default:
+      - 0
+      - 136
+      - 255
+      selector:
+        color_rgb: {}
+    progress:
+      name: Barre de progression (facultatif)
+      description: >-
+        Affiche le pourcentage de temps restant lorsque la durée initiale est connue. Non disponible avec les données Alexa Devices actuellement observées. Par défaut : activée.
+      default: true
+      selector:
+        boolean: {}
+    progress_color:
+      name: Couleur de progression (facultatif)
+      description: >-
+        Couleur de la barre de progression. Sans effet si la barre est désactivée ou la durée inconnue. Par défaut : bleu #0088FF.
+      default:
+      - 0
+      - 136
+      - 255
+      selector:
+        color_rgb: {}
+    alert:
+      name: Alerte de fin de minuteur (facultatif)
+      description: >-
+        Active le changement de couleur lorsque le temps restant atteint le seuil d’alerte. Par défaut : activée.
+      default: true
+      selector:
+        boolean: {}
+    alert_color:
+      name: Couleur d’alerte (facultatif)
+      description: >-
+        Couleur du texte pendant l’alerte. Sans effet si l’alerte est désactivée. Par défaut : rouge #FF0000.
+      default:
+      - 255
+      - 0
+      - 0
+      selector:
+        color_rgb: {}
+    blink:
+      name: Clignotement en fin de minuteur (facultatif)
+      description: >-
+        Fait clignoter le texte pendant l’alerte, selon le firmware. Nécessite une alerte activée. Par défaut : désactivé.
+      default: false
+      selector:
+        boolean: {}
+    label_mode:
+      name: Identification du minuteur (facultatif)
+      description: >-
+        time : temps seul ; timer : nom du minuteur si disponible ; device : nom du périphérique Alexa. Le texte long peut défiler. Par défaut : time.
+      default: time
+      selector:
+        select:
+          options:
+          - time
+          - timer
+          - device
+    app_name:
+      name: Nom de l’application AWTRIX (facultatif)
+      description: >-
+        Identifiant MQTT de l’application. Conservez une valeur non vide, sans slash ni joker MQTT, et unique entre automatisations pilotant le même afficheur. Par défaut : alexa_timer.
+      default: alexa_timer
+      selector:
+        text: {}
+    custom_path:
+      name: Chemin MQTT de publication (AWTRIX 3) (facultatif)
+      description: >-
+        Paramètre avancé : chemin relatif au préfixe MQTT, sans slash initial ou final. Ignoré sur AWTRIX NG. Conservez la valeur sauf besoin spécifique. Par défaut : custom.
+      default: custom
+      selector:
+        text: {}
+    switch_path:
+      name: Chemin MQTT de sélection (AWTRIX 3) (facultatif)
+      description: >-
+        Paramètre avancé utilisé en mode prioritaire sur AWTRIX 3 uniquement. Sans slash initial ou final. Par défaut : switch.
+      default: switch
+      selector:
+        text: {}
+    prefix_override:
+      name: Préfixe MQTT manuel (facultatif)
+      description: >-
+        Laissez vide pour la détection automatique. À renseigner uniquement si nécessaire et si exactement un afficheur est sélectionné manuellement. Saisissez le préfixe seul, sans slash final. Par défaut : vide.
+      default: ''
+      selector:
+        text: {}
+    debug:
+      name: Mode diagnostic (facultatif)
+      description: >-
+        Écrit un résumé du nombre d’afficheurs et de minuteurs au niveau debug, environ toutes les 60 secondes. Peut nécessiter l’activation des logs debug. Par défaut : désactivé.
+      default: false
+      selector:
+        boolean: {}
+    refresh:
+      name: Intervalle de rafraîchissement (facultatif)
+      description: >-
+        Intervalle de publication en secondes (1 à 30). Une valeur faible augmente le trafic MQTT. Par défaut : 1 seconde.
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 30
+          step: 1
+          unit_of_measurement: s
+          mode: box
+    duration:
+      name: Durée d’affichage et de rotation (facultatif)
+      description: >-
+        Durée d’affichage demandée au firmware et intervalle de rotation entre minuteurs (1 à 60 secondes). Par défaut : 5 secondes.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          step: 1
+          unit_of_measurement: s
+          mode: box
+    threshold:
+      name: Seuil d’alerte (facultatif)
+      description: >-
+        Temps restant en secondes à partir duquel l’alerte s’active (1 à 600). Sans effet si l’alerte est désactivée. Par défaut : 60 secondes.
+      default: 60
+      selector:
+        number:
+          min: 1
+          max: 600
+          step: 1
+          unit_of_measurement: s
+          mode: box
+mode: single
+max_exceeded: silent
+triggers:
+- trigger: time_pattern
+  seconds: /1
+- trigger: homeassistant
+  event: start
+variables:
+  awtrix_devices: !input 'awtrix_devices'
+  alexa_sensors: !input 'alexa_sensors'
+  source: !input 'source'
+  routing: !input 'routing'
+  strategy: !input 'strategy'
+  priority: !input 'priority'
+  icon_id: !input 'icon_id'
+  color: !input 'color'
+  progress: !input 'progress'
+  progress_color: !input 'progress_color'
+  alert: !input 'alert'
+  alert_color: !input 'alert_color'
+  blink: !input 'blink'
+  label_mode: !input 'label_mode'
+  app_name: !input 'app_name'
+  custom_path: !input 'custom_path'
+  switch_path: !input 'switch_path'
+  prefix_override: !input 'prefix_override'
+  debug: !input 'debug'
+  refresh: !input 'refresh'
+  duration: !input 'duration'
+  threshold: !input 'threshold'
+actions:
+- condition: template
+  value_template: |-
+    {{ trigger is not defined or trigger.platform | default('manual') in ['homeassistant','manual'] or (as_timestamp(now()) | int) % (refresh | int) == 0 }}
+- variables:
+    ts: |-
+      {{ as_timestamp(now()) }}
+    targets: |-
+      {% set ns = namespace(out=[]) %}
+      {% set ds = awtrix_devices if awtrix_devices else integration_entities('mqtt') | map('device_id') | reject('none') | unique | list %}
+      {% for d in ds %}
+        {% if device_attr(d,'manufacturer') | default('',true) | lower == 'blueforcer' %}
+          {% set x = namespace(prefix='') %}
+          {% for e in device_entities(d) %}
+            {% if e.startswith('sensor.') and (e.endswith('_mqtt_prefix') or e.endswith('_device_topic')) and has_value(e) %}
+              {% set x.prefix = states(e) %}
+            {% endif %}
+          {% endfor %}
+          {% set prefix = prefix_override if prefix_override and awtrix_devices | length == 1 else x.prefix %}
+          {% if prefix %}{% set ns.out = ns.out + [{'prefix':prefix,'area':area_id(d),'ng': 'awtrix ng' in (device_attr(d,'model') | default('',true) | lower)}] %}{% endif %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.out }}
+    timers: |-
+      {% set ns = namespace(out=[], covered=[]) %}
+      {% set amp = integration_entities('alexa_media') %}
+      {% set native = integration_entities('alexa_devices') %}
+      {% for kind, entities in [('alexa_media',amp),('alexa_devices',native)] %}
+        {% if source in ['auto',kind] %}
+          {% for e in entities %}
+            {% if e.startswith('sensor.') and (not alexa_sensors or e in alexa_sensors) and (alexa_sensors or 'timer' in e or 'minuteur' in e or 'minuterie' in e or state_attr(e,'sorted_active') is not none) and has_value(e) and state_attr(e,'device_class') == 'timestamp' %}
+              {% set expiry = as_timestamp(states(e),0) %}
+              {% set d = device_id(e) %}
+              {% set name = device_attr(d,'name') | default(e,true) | lower | trim %}
+              {% set active = state_attr(e,'sorted_active') %}
+              {% if kind == 'alexa_media' and active is iterable and active is not string and active is not mapping and active | length > 0 %}
+                {% set ref = active[0].remainingTime | float(0) %}
+                {% for t in active if t.status == 'ON' %}
+                  {% set end = expiry + ((t.remainingTime | float(0) - ref) / 1000) %}
+                  {% if end > ts and t.id not in ns.out | map(attribute='id') | list %}
+                    {% set ns.out = ns.out + [{'id':t.id,'end':end,'duration':t.originalDurationInMillis | float(0)/1000,'created':t.createdDate | float(0)/1000,'label':t.timerLabel or 'Alexa','device':name,'area':area_id(e)}] %}
+                    {% set ns.covered = ns.covered + [name] %}
+                  {% endif %}
+                {% endfor %}
+              {% elif expiry > ts and (kind == 'alexa_media' or name not in ns.covered) %}
+                {% set ns.out = ns.out + [{'id':e,'end':expiry,'duration':0,'created':0,'label':state_attr(e,'timer') or 'Alexa','device':name,'area':area_id(e)}] %}
+                {% if kind == 'alexa_media' %}{% set ns.covered = ns.covered + [name] %}{% endif %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.out }}
+- if:
+  - condition: template
+    value_template: '{{ debug and (ts | int) % 60 < refresh }}'
+  then:
+  - action: system_log.write
+    data:
+      level: debug
+      message: 'Alexa AWTRIX: {{ targets | length }} displays, {{ timers | length }} timers'
+- repeat:
+    for_each: '{{ targets }}'
+    sequence:
+    - variables:
+        target: '{{ repeat.item }}'
+        eligible: |-
+          {{ timers if routing == 'all' else (timers | selectattr('area','eq',repeat.item.area) | list if repeat.item.area else []) }}
+    - variables:
+        chosen: |-
+          {% set ordered = eligible | sort(attribute='end') %}
+          {% if not ordered %}{{ none }}
+          {% elif strategy == 'latest' %}{{ (ordered | sort(attribute='created',reverse=true))[0] }}
+          {% elif strategy == 'rotation' %}{{ ordered[((ts | int) // (duration | int)) % (ordered | length)] }}
+          {% else %}{{ ordered[0] }}{% endif %}
+    - variables:
+        topic: '{{ target.prefix }}/{{ "cmd/apps/pushed" if target.ng else custom_path }}/{{ app_name }}'
+        payload: |-
+          {% if chosen is none %}{{ '' }}{% else %}
+          {% set r = [(chosen.end-ts) | round(0,'ceil') | int,0] | max %}
+          {% set h = r//3600 %}{% set m = (r%3600)//60 %}{% set s = r%60 %}
+          {% set clock = '%d:%02d:%02d' | format(h,m,s) if h else '%02d:%02d' | format(m,s) %}
+          {% set text = (chosen.label ~ ' ' ~ clock) if label_mode == 'timer' else ((chosen.device ~ ' ' ~ clock) if label_mode == 'device' else clock) %}
+          {% set rgb = alert_color if alert and r <= threshold else color %}
+          {% set ttl = [refresh*3,duration+2,10]|max %}
+          {% set base = {'text':text,'textColor':'#%02X%02X%02X' | format(*rgb),'durationMs':duration*1000,'lifetimeMs':ttl*1000,'lifetimeExpiry':'remove'} if target.ng else {'text':text,'color':alert_color if alert and r <= threshold else color,'duration':duration,'lifetime':[refresh*3,duration+2,10]|max} %}
+          {% set extra = {'icon':icon_id} if icon_id else {} %}
+          {% set bar = {'progress':[[ (r/chosen.duration*100)|round(0)|int,0]|max,100]|min,('progressColor' if target.ng else 'progressC'): ('#%02X%02X%02X' | format(*progress_color) if target.ng else progress_color)} if progress and chosen.duration > 0 else {} %}
+          {% set effect = {('textBlinkMs' if target.ng else 'blinkText'):500} if alert and blink and r <= threshold else {} %}
+          {{ dict((base.items() | list) + (extra.items() | list) + (bar.items() | list) + (effect.items() | list)) | to_json }}{% endif %}
+    - action: mqtt.publish
+      continue_on_error: true
+      data:
+        topic: '{{ topic }}'
+        payload: '{{ payload }}'
+        retain: false
+        qos: 0
+    - if:
+      - condition: template
+        value_template: '{{ priority and chosen is not none }}'
+      then:
+      - action: mqtt.publish
+        continue_on_error: true
+        data:
+          topic: '{{ target.prefix }}/{{ "cmd/apps/switch" if target.ng else switch_path }}'
+          payload: |-
+            {{ app_name if target.ng else ({"name":app_name} | to_json) }}
+          retain: false
