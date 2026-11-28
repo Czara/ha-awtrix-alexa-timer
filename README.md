@@ -1,20 +1,70 @@
-# Alexa Timer for AWTRIX — 0.3.0 beta
+# Alexa Timer for AWTRIX
 
-[Français](README.fr.md)
+[English](README.md) · [Français](README.fr.md)
 
+[![MIT-0](https://img.shields.io/badge/license-MIT--0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-0.3.0--beta-orange.svg)](CHANGELOG.md) [![Build](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml/badge.svg)](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml)
 
-Replace the existing YAML with the same filename under `/config/blueprints/automation/alexa_awtrix/`, then reload automations. All 22 input IDs are preserved. Do not run two instances with the same app name on one display.
+Display Alexa countdown timers on AWTRIX 3 and AWTRIX NG with Home Assistant and MQTT.
 
-Requires MQTT, discovered AWTRIX, Alexa Media Player (recommended) or Alexa Devices. No helpers. Empty device/sensor lists enable discovery. Clear icon if 76519 is not installed. Start with priority disabled.
+## Quick installation
 
-NG model automatically uses `cmd/apps/pushed/<app>` and `cmd/apps/switch`, hexadecimal colors and millisecond durations. AWTRIX 3 keeps `custom/<app>` and `switch` (path overrides apply only to AWTRIX 3). Lifetime is max(10 seconds, three refresh intervals, duration + 2 seconds). Non-retained MQTT; repeated empty payload deletion when idle, unverified on NG. Priority is experimental and off by default.
+**Français**
 
-Auto prefers Alexa Media Player; deduplication uses device names and may fail after renaming. Native Alexa Devices only exposes next expiry in supplied samples. Progress omitted if duration unknown. Routing all/room, strategies nearest/latest/rotation, labels time/timer/device. Configurable colors, alert, blink, refresh and duration. Manual prefix requires one selected display; otherwise mqtt_prefix/device_topic sensors. Debug summary every 60 seconds at debug level.
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Fmain%2Fblueprints%2Falexa_timer_fr.yaml)
 
-Test single/multiple timers, multiple Alexa devices, rotation, room routing, alert, cancellation, expiry, HA restart, MQTT loss, pause/resume and priority. Compare expiry against Alexa: calculation anchors on next sensor timestamp and remainingTime differences; pause accuracy unverified. Separate display/progress commands passed on AWTRIX 3 0.98 and NG 1.3.0. Full blueprint has not run in HA. NG deletion, priority and lifetime still require testing. See deletion example above.
+**English**
 
-Reference: https://blueforcer.github.io/awtrix-ng/esp32/guides/mqtt/
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Fmain%2Fblueprints%2Falexa_timer_en.yaml)
 
+Requirements: Home Assistant, working MQTT, AWTRIX 3 or NG, Alexa Media Player (HACS) or Alexa Devices. Import the blueprint, create an automation and enable it. No mandatory helpers or Python for end users.
 
-## Maintenance
-Edit `src/blueprint.template.yaml` and `translations/*.json`, then run `python scripts/build.py`. Generated files are in `blueprints/`; do not edit them directly. Run `python scripts/build.py --check` to check synchronization. CI checks on push and pull request. Translation values are YAML fragments; preserve multiline indentation. No remote repository or import URL has been published.
+## Features
+
+- Automatic discovery and manual device selection
+- Multiple Alexa devices and displays, global or room routing
+- Earliest, latest and rotation strategies
+- Configurable colors, icon, progress and warning
+- Two MQTT protocols and two languages
+- Dependency-free Python generator
+
+## Documentation
+
+- [Installation](docs/en/installation.md)
+- [All 22 configuration inputs](docs/en/configuration.md)
+- [Architecture](docs/en/architecture.md)
+- [Development and Python generator](docs/en/development.md)
+- [Translation and new languages](docs/en/translation.md)
+- [MQTT protocols](docs/en/mqtt.md)
+- [Troubleshooting](docs/en/troubleshooting.md)
+- [Acceptance testing](docs/en/testing.md)
+
+## Architecture
+
+```mermaid
+flowchart TD
+ A[Shared YAML template] --> D[Python build]
+ B[FR JSON] --> D
+ C[EN JSON] --> D
+ D --> E[FR Blueprint]
+ D --> F[EN Blueprint]
+ E --> G[Home Assistant]
+ F --> G
+ G --> H[MQTT]
+ H --> I[AWTRIX 3]
+ H --> J[AWTRIX NG]
+```
+
+## Development
+
+```bash
+python3 scripts/build.py
+python3 scripts/build.py --check
+```
+
+Edit the shared template and JSON catalogs, then regenerate outputs. Beta: exact repository synchronization and full Home Assistant acceptance testing remain unverified. Alexa Devices may not expose timer names or original durations. Priority mode is experimental.
+
+## Support and license
+
+[Issues](https://github.com/Czara/ha-awtrix-alexa-timer/issues) · [Changelog](CHANGELOG.md) · [MIT-0](LICENSE)
+
+Free use, modification and redistribution without attribution requirements.
