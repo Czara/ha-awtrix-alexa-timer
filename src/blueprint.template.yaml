@@ -1,0 +1,322 @@
+blueprint:
+  name: @@blueprint.name@@
+  description: @@blueprint.description@@
+  domain: automation
+  input:
+    awtrix_devices:
+      name: @@awtrix_devices.name@@
+      description: @@awtrix_devices.description@@
+      default: []
+      selector:
+        device:
+          multiple: true
+          filter:
+          - integration: mqtt
+            manufacturer: Blueforcer
+    alexa_sensors:
+      name: @@alexa_sensors.name@@
+      description: @@alexa_sensors.description@@
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+          - domain: sensor
+            device_class: timestamp
+    source:
+      name: @@source.name@@
+      description: @@source.description@@
+      default: auto
+      selector:
+        select:
+          options:
+          - auto
+          - alexa_media
+          - alexa_devices
+    routing:
+      name: @@routing.name@@
+      description: @@routing.description@@
+      default: all
+      selector:
+        select:
+          options:
+          - all
+          - room
+    strategy:
+      name: @@strategy.name@@
+      description: @@strategy.description@@
+      default: nearest
+      selector:
+        select:
+          options:
+          - nearest
+          - latest
+          - rotation
+    priority:
+      name: @@priority.name@@
+      description: @@priority.description@@
+      default: false
+      selector:
+        boolean: {}
+    icon_id:
+      name: @@icon_id.name@@
+      description: @@icon_id.description@@
+      default: '76519'
+      selector:
+        text: {}
+    color:
+      name: @@color.name@@
+      description: @@color.description@@
+      default:
+      - 0
+      - 136
+      - 255
+      selector:
+        color_rgb: {}
+    progress:
+      name: @@progress.name@@
+      description: @@progress.description@@
+      default: true
+      selector:
+        boolean: {}
+    progress_color:
+      name: @@progress_color.name@@
+      description: @@progress_color.description@@
+      default:
+      - 0
+      - 136
+      - 255
+      selector:
+        color_rgb: {}
+    alert:
+      name: @@alert.name@@
+      description: @@alert.description@@
+      default: true
+      selector:
+        boolean: {}
+    alert_color:
+      name: @@alert_color.name@@
+      description: @@alert_color.description@@
+      default:
+      - 255
+      - 0
+      - 0
+      selector:
+        color_rgb: {}
+    blink:
+      name: @@blink.name@@
+      description: @@blink.description@@
+      default: false
+      selector:
+        boolean: {}
+    label_mode:
+      name: @@label_mode.name@@
+      description: @@label_mode.description@@
+      default: time
+      selector:
+        select:
+          options:
+          - time
+          - timer
+          - device
+    app_name:
+      name: @@app_name.name@@
+      description: @@app_name.description@@
+      default: alexa_timer
+      selector:
+        text: {}
+    custom_path:
+      name: @@custom_path.name@@
+      description: @@custom_path.description@@
+      default: custom
+      selector:
+        text: {}
+    switch_path:
+      name: @@switch_path.name@@
+      description: @@switch_path.description@@
+      default: switch
+      selector:
+        text: {}
+    prefix_override:
+      name: @@prefix_override.name@@
+      description: @@prefix_override.description@@
+      default: ''
+      selector:
+        text: {}
+    debug:
+      name: @@debug.name@@
+      description: @@debug.description@@
+      default: false
+      selector:
+        boolean: {}
+    refresh:
+      name: @@refresh.name@@
+      description: @@refresh.description@@
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 30
+          step: 1
+          unit_of_measurement: s
+          mode: box
+    duration:
+      name: @@duration.name@@
+      description: @@duration.description@@
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          step: 1
+          unit_of_measurement: s
+          mode: box
+    threshold:
+      name: @@threshold.name@@
+      description: @@threshold.description@@
+      default: 60
+      selector:
+        number:
+          min: 1
+          max: 600
+          step: 1
+          unit_of_measurement: s
+          mode: box
+mode: single
+max_exceeded: silent
+triggers:
+- trigger: time_pattern
+  seconds: /1
+- trigger: homeassistant
+  event: start
+variables:
+  awtrix_devices: !input 'awtrix_devices'
+  alexa_sensors: !input 'alexa_sensors'
+  source: !input 'source'
+  routing: !input 'routing'
+  strategy: !input 'strategy'
+  priority: !input 'priority'
+  icon_id: !input 'icon_id'
+  color: !input 'color'
+  progress: !input 'progress'
+  progress_color: !input 'progress_color'
+  alert: !input 'alert'
+  alert_color: !input 'alert_color'
+  blink: !input 'blink'
+  label_mode: !input 'label_mode'
+  app_name: !input 'app_name'
+  custom_path: !input 'custom_path'
+  switch_path: !input 'switch_path'
+  prefix_override: !input 'prefix_override'
+  debug: !input 'debug'
+  refresh: !input 'refresh'
+  duration: !input 'duration'
+  threshold: !input 'threshold'
+actions:
+- condition: template
+  value_template: |-
+    {{ trigger is not defined or trigger.platform | default('manual') in ['homeassistant','manual'] or (as_timestamp(now()) | int) % (refresh | int) == 0 }}
+- variables:
+    ts: |-
+      {{ as_timestamp(now()) }}
+    targets: |-
+      {% set ns = namespace(out=[]) %}
+      {% set ds = awtrix_devices if awtrix_devices else integration_entities('mqtt') | map('device_id') | reject('none') | unique | list %}
+      {% for d in ds %}
+        {% if device_attr(d,'manufacturer') | default('',true) | lower == 'blueforcer' %}
+          {% set x = namespace(prefix='') %}
+          {% for e in device_entities(d) %}
+            {% if e.startswith('sensor.') and (e.endswith('_mqtt_prefix') or e.endswith('_device_topic')) and has_value(e) %}
+              {% set x.prefix = states(e) %}
+            {% endif %}
+          {% endfor %}
+          {% set prefix = prefix_override if prefix_override and awtrix_devices | length == 1 else x.prefix %}
+          {% if prefix %}{% set ns.out = ns.out + [{'prefix':prefix,'area':area_id(d),'ng': 'awtrix ng' in (device_attr(d,'model') | default('',true) | lower)}] %}{% endif %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.out }}
+    timers: |-
+      {% set ns = namespace(out=[], covered=[]) %}
+      {% set amp = integration_entities('alexa_media') %}
+      {% set native = integration_entities('alexa_devices') %}
+      {% for kind, entities in [('alexa_media',amp),('alexa_devices',native)] %}
+        {% if source in ['auto',kind] %}
+          {% for e in entities %}
+            {% if e.startswith('sensor.') and (not alexa_sensors or e in alexa_sensors) and (alexa_sensors or 'timer' in e or 'minuteur' in e or 'minuterie' in e or state_attr(e,'sorted_active') is not none) and has_value(e) and state_attr(e,'device_class') == 'timestamp' %}
+              {% set expiry = as_timestamp(states(e),0) %}
+              {% set d = device_id(e) %}
+              {% set name = device_attr(d,'name') | default(e,true) | lower | trim %}
+              {% set active = state_attr(e,'sorted_active') %}
+              {% if kind == 'alexa_media' and active is iterable and active is not string and active is not mapping and active | length > 0 %}
+                {% set ref = active[0].remainingTime | float(0) %}
+                {% for t in active if t.status == 'ON' %}
+                  {% set end = expiry + ((t.remainingTime | float(0) - ref) / 1000) %}
+                  {% if end > ts and t.id not in ns.out | map(attribute='id') | list %}
+                    {% set ns.out = ns.out + [{'id':t.id,'end':end,'duration':t.originalDurationInMillis | float(0)/1000,'created':t.createdDate | float(0)/1000,'label':t.timerLabel or 'Alexa','device':name,'area':area_id(e)}] %}
+                    {% set ns.covered = ns.covered + [name] %}
+                  {% endif %}
+                {% endfor %}
+              {% elif expiry > ts and (kind == 'alexa_media' or name not in ns.covered) %}
+                {% set ns.out = ns.out + [{'id':e,'end':expiry,'duration':0,'created':0,'label':state_attr(e,'timer') or 'Alexa','device':name,'area':area_id(e)}] %}
+                {% if kind == 'alexa_media' %}{% set ns.covered = ns.covered + [name] %}{% endif %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.out }}
+- if:
+  - condition: template
+    value_template: '{{ debug and (ts | int) % 60 < refresh }}'
+  then:
+  - action: system_log.write
+    data:
+      level: debug
+      message: 'Alexa AWTRIX: {{ targets | length }} displays, {{ timers | length }} timers'
+- repeat:
+    for_each: '{{ targets }}'
+    sequence:
+    - variables:
+        target: '{{ repeat.item }}'
+        eligible: |-
+          {{ timers if routing == 'all' else (timers | selectattr('area','eq',repeat.item.area) | list if repeat.item.area else []) }}
+    - variables:
+        chosen: |-
+          {% set ordered = eligible | sort(attribute='end') %}
+          {% if not ordered %}{{ none }}
+          {% elif strategy == 'latest' %}{{ (ordered | sort(attribute='created',reverse=true))[0] }}
+          {% elif strategy == 'rotation' %}{{ ordered[((ts | int) // (duration | int)) % (ordered | length)] }}
+          {% else %}{{ ordered[0] }}{% endif %}
+    - variables:
+        topic: '{{ target.prefix }}/{{ "cmd/apps/pushed" if target.ng else custom_path }}/{{ app_name }}'
+        payload: |-
+          {% if chosen is none %}{{ '' }}{% else %}
+          {% set r = [(chosen.end-ts) | round(0,'ceil') | int,0] | max %}
+          {% set h = r//3600 %}{% set m = (r%3600)//60 %}{% set s = r%60 %}
+          {% set clock = '%d:%02d:%02d' | format(h,m,s) if h else '%02d:%02d' | format(m,s) %}
+          {% set text = (chosen.label ~ ' ' ~ clock) if label_mode == 'timer' else ((chosen.device ~ ' ' ~ clock) if label_mode == 'device' else clock) %}
+          {% set rgb = alert_color if alert and r <= threshold else color %}
+          {% set ttl = [refresh*3,duration+2,10]|max %}
+          {% set base = {'text':text,'textColor':'#%02X%02X%02X' | format(*rgb),'durationMs':duration*1000,'lifetimeMs':ttl*1000,'lifetimeExpiry':'remove'} if target.ng else {'text':text,'color':alert_color if alert and r <= threshold else color,'duration':duration,'lifetime':[refresh*3,duration+2,10]|max} %}
+          {% set extra = {'icon':icon_id} if icon_id else {} %}
+          {% set bar = {'progress':[[ (r/chosen.duration*100)|round(0)|int,0]|max,100]|min,('progressColor' if target.ng else 'progressC'): ('#%02X%02X%02X' | format(*progress_color) if target.ng else progress_color)} if progress and chosen.duration > 0 else {} %}
+          {% set effect = {('textBlinkMs' if target.ng else 'blinkText'):500} if alert and blink and r <= threshold else {} %}
+          {{ dict((base.items() | list) + (extra.items() | list) + (bar.items() | list) + (effect.items() | list)) | to_json }}{% endif %}
+    - action: mqtt.publish
+      continue_on_error: true
+      data:
+        topic: '{{ topic }}'
+        payload: '{{ payload }}'
+        retain: false
+        qos: 0
+    - if:
+      - condition: template
+        value_template: '{{ priority and chosen is not none }}'
+      then:
+      - action: mqtt.publish
+        continue_on_error: true
+        data:
+          topic: '{{ target.prefix }}/{{ "cmd/apps/switch" if target.ng else switch_path }}'
+          payload: |-
+            {{ app_name if target.ng else ({"name":app_name} | to_json) }}
+          retain: false
