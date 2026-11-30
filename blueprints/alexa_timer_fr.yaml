@@ -264,7 +264,15 @@ actions:
       {% for kind, entities in [('alexa_media',amp),('alexa_devices',native)] %}
         {% if source in ['auto',kind] %}
           {% for e in entities %}
-            {% if e.startswith('sensor.') and (not alexa_sensors or e in alexa_sensors) and (alexa_sensors or 'timer' in e or 'minuteur' in e or 'minuterie' in e or state_attr(e,'sorted_active') is not none) and has_value(e) and state_attr(e,'device_class') == 'timestamp' %}
+            {% if not e.startswith('sensor.') or (alexa_sensors and e not in alexa_sensors)
+                or not has_value(e) or state_attr(e,'device_class') != 'timestamp' %}
+              {% continue %}
+            {% endif %}
+            {# Alexa Media Player exposes a timer attribute even on unnamed timers.
+               Alexa Devices exposes separate timestamp sensors identified by their entity IDs. #}
+            {% set is_timer = 'timer' in states[e].attributes if kind == 'alexa_media'
+                else e | regex_search('[._](timer|minuteur|minuterie)(_(suivant|suivante))?(_[0-9]+)?$') %}
+            {% if is_timer %}
               {% set expiry = as_timestamp(states(e),0) %}
               {% set d = device_id(e) %}
               {% set name = device_attr(d,'name') | default(e,true) | lower | trim %}
