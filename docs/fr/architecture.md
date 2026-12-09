@@ -4,24 +4,29 @@
 
 [Installation](installation.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Développement](developpement.md) · [Traduction](traduction.md) · [MQTT](mqtt.md) · [Dépannage](depannage.md) · [Recette](tests.md)
 
-Le moteur commun contient le YAML et les expressions Jinja2. Les catalogues JSON contiennent les fragments localisés. Le générateur produit un Blueprint autonome par langue.
+## Infrastructure fonctionnelle
+
+Les quatre sources alimentent le même moteur de traitement.
 
 ```mermaid
 flowchart TD
- A[Template YAML] --> D[build.py]
- B[fr.json] --> D
- C[en.json] --> D
- D --> E[Blueprint FR]
- D --> F[Blueprint EN]
- E --> G[Home Assistant]
- F --> G
- G --> H[MQTT]
- H --> I[AWTRIX 3]
- H --> J[AWTRIX NG]
+ subgraph HA["Home Assistant"]
+ A["Alexa Media Player (HACS)"] --> F["Filtrage des réveils et rappels"]
+ B["Alexa Devices"] --> F
+ C["Minuteurs natifs : timer"] --> N
+ D["timer_list — expérimental"] --> N
+ F --> N["Normalisation des minuteurs actifs"]
+ N --> M["Blueprint — moteur commun"]
+ M --> S["Sélection et routage"]
+ S --> P["Décompte, couleurs, icône et progression"]
+ end
+ P --> Q["Broker MQTT"]
+ Q --> W["AWTRIX 3"]
+ Q --> X["AWTRIX NG"]
 ```
 
 
-Home Assistant exécute les fichiers générés, pas Python. Le compte à rebours est calculé localement à partir des échéances Alexa. La découverte MQTT utilise les appareils Blueforcer et les capteurs de préfixe. Alexa Devices peut ne fournir que la prochaine échéance ; la durée et le nom peuvent manquer.
+Home Assistant exécute les fichiers générés, pas Python. Le compte à rebours est calculé localement à partir des échéances Alexa et Home Assistant. La découverte MQTT utilise les appareils Blueforcer et les capteurs de préfixe. Alexa Devices peut ne fournir que la prochaine échéance ; la durée et le nom peuvent manquer.
 
 ---
 
