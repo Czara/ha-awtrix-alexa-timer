@@ -1,6 +1,6 @@
 blueprint:
-  name: Alexa Timer for AWTRIX 0.3.0 beta (EN)
-  description: Alexa timers on AWTRIX 3 and NG via MQTT. Beta release.
+  name: Alexa Timer for AWTRIX 0.4.0 beta (EN)
+  description: Alexa and Home Assistant timers on AWTRIX 3 and NG via MQTT. Beta release.
   domain: automation
   input:
     awtrix_devices:
@@ -27,8 +27,7 @@ blueprint:
             device_class: timestamp
     source:
       name: Alexa integration (optional)
-      description: >-
-        auto prefers Alexa Media Player; alexa_media uses HACS only; alexa_devices uses the native integration only. Default: auto.
+      description: auto: Alexa only, prefer HACS; all: all sources; alexa_media, alexa_devices, timer or timer_list: exclusive source.
       default: auto
       selector:
         select:
@@ -36,6 +35,19 @@ blueprint:
           - auto
           - alexa_media
           - alexa_devices
+          - all
+          - timer
+          - timer_list
+    ha_timers:
+      name: Home Assistant timers (optional)
+      description: Select timer or timer_list entities. Empty: automatic discovery.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+          - domain: timer
+          - domain: timer_list
     routing:
       name: Timer routing (optional)
       description: >-
@@ -215,6 +227,7 @@ variables:
   awtrix_devices: !input 'awtrix_devices'
   alexa_sensors: !input 'alexa_sensors'
   source: !input 'source'
+  ha_timers: !input 'ha_timers'
   routing: !input 'routing'
   strategy: !input 'strategy'
   priority: !input 'priority'
@@ -257,6 +270,224 @@ actions:
         {% endif %}
       {% endfor %}
       {{ ns.out }}
+    list_targets: |-
+      {{ states | selectattr('entity_id','match','^timer_list[.]') | selectattr('state','match','^[1-9][0-9]*      {% set ns = namespace(out=[], covered=[]) %}
+      {% set amp = integration_entities('alexa_media') %}
+      {% set native = integration_entities('alexa_devices') %}
+      {% for kind, entities in [('alexa_media',amp),('alexa_devices',native)] %}
+        {% if source in ['auto','all',kind] %}
+          {% for e in entities %}
+            {% if not e.startswith('sensor.') or (alexa_sensors and e not in alexa_sensors)
+                or not has_value(e) or state_attr(e,'device_class') != 'timestamp' %}
+              {% continue %}
+            {% endif %}
+            {# Alexa Media Player exposes a timer attribute even on unnamed timers.
+               Alexa Devices exposes separate timestamp sensors identified by their entity IDs. #}
+            {% set is_timer = 'timer' in states[e].attributes if kind == 'alexa_media'
+                else e | regex_search('[._](timer|minuteur|minuterie)(_(suivant|suivante))?(_[0-9]+)?$') %}
+            {% if is_timer %}
+              {% set expiry = as_timestamp(states(e),0) %}
+              {% set d = device_id(e) %}
+              {% set name = device_attr(d,'name') | default(e,true) | lower | trim %}
+              {% set active = state_attr(e,'sorted_active') %}
+              {% if kind == 'alexa_media' and active is iterable and active is not string and active is not mapping and active | length > 0 %}
+                {% set ref = active[0].remainingTime | float(0) %}
+                {% for t in active if t.status == 'ON' %}
+                  {% set end = expiry + ((t.remainingTime | float(0) - ref) / 1000) %}
+                  {% if end > ts and t.id not in ns.out | map(attribute='id') | list %}
+                    {% set ns.out = ns.out + [{'id':t.id,'end':end,'duration':t.originalDurationInMillis | float(0)/1000,'created':t.createdDate | float(0)/1000,'label':t.timerLabel or 'Alexa','device':name,'area':area_id(e)}] %}
+                    {% set ns.covered = ns.covered + [name] %}
+                  {% endif %}
+                {% endfor %}
+              {% elif expiry > ts and (kind == 'alexa_media' or name not in ns.covered) %}
+                {% set ns.out = ns.out + [{'id':e,'end':expiry,'duration':0,'created':0,'label':state_attr(e,'timer') or 'Alexa','device':name,'area':area_id(e)}] %}
+                {% if kind == 'alexa_media' %}{% set ns.covered = ns.covered + [name] %}{% endif %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+      {% if source in ['all','timer'] %}
+        {% for s in states | selectattr('entity_id','match','^timer[.]') | selectattr('state','eq','active') if not ha_timers or s.entity_id in ha_timers %}
+          {% set end = as_timestamp(s.attributes.finishes_at | default(none),0) %}
+          {% set duration = as_timedelta(s.attributes.duration | default('00:00:00')) %}
+          {% if end > ts %}
+            {% set ns.out = ns.out + [{'id':s.entity_id,'end':end,'duration':duration.total_seconds() if duration else 0,'created':as_timestamp(s.last_changed,0),'label':s.name,'device':s.name,'area':area_id(s.entity_id)}] %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      {% if source in ['all','timer_list'] and list_response is mapping %}
+        {% for e, result in list_response.items() %}
+          {% for item in result.timers | default([]) if item.status == 'active' %}
+            {% set end = as_timestamp(item.finishes_at,0) %}
+            {% if end > ts %}
+              {% set ns.out = ns.out + [{'id':e ~ ':' ~ item.timer_id,'end':end,'duration':item.total_duration | float(0),'created':as_timestamp(item.created_at,0),'label':item.name or state_attr(e,'friendly_name') or e,'device':state_attr(e,'friendly_name') or e,'area':area_id(e)}] %}
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      {% endif %}
+      {{ ns.out }}
+- if:
+  - condition: template
+    value_template: '{{ debug and (ts | int) % 60 < refresh }}'
+  then:
+  - action: system_log.write
+    data:
+      level: debug
+      message: 'Alexa AWTRIX: {{ targets | length }} displays, {{ timers | length }} timers'
+- repeat:
+    for_each: '{{ targets }}'
+    sequence:
+    - variables:
+        target: '{{ repeat.item }}'
+        eligible: |-
+          {{ timers if routing == 'all' else (timers | selectattr('area','eq',repeat.item.area) | list if repeat.item.area else []) }}
+    - variables:
+        chosen: |-
+          {% set ordered = eligible | sort(attribute='end') %}
+          {% if not ordered %}{{ none }}
+          {% elif strategy == 'latest' %}{{ (ordered | sort(attribute='created',reverse=true))[0] }}
+          {% elif strategy == 'rotation' %}{{ ordered[((ts | int) // (duration | int)) % (ordered | length)] }}
+          {% else %}{{ ordered[0] }}{% endif %}
+    - variables:
+        topic: '{{ target.prefix }}/{{ "cmd/apps/pushed" if target.ng else custom_path }}/{{ app_name }}'
+        payload: |-
+          {% if chosen is none %}{{ '' }}{% else %}
+          {% set r = [(chosen.end-ts) | round(0,'ceil') | int,0] | max %}
+          {% set h = r//3600 %}{% set m = (r%3600)//60 %}{% set s = r%60 %}
+          {% set clock = '%d:%02d:%02d' | format(h,m,s) if h else '%02d:%02d' | format(m,s) %}
+          {% set text = (chosen.label ~ ' ' ~ clock) if label_mode == 'timer' else ((chosen.device ~ ' ' ~ clock) if label_mode == 'device' else clock) %}
+          {% set rgb = alert_color if alert and r <= threshold else color %}
+          {% set ttl = [refresh*3,duration+2,10]|max %}
+          {% set base = {'text':text,'textColor':'#%02X%02X%02X' | format(*rgb),'durationMs':duration*1000,'lifetimeMs':ttl*1000,'lifetimeExpiry':'remove'} if target.ng else {'text':text,'color':alert_color if alert and r <= threshold else color,'duration':duration,'lifetime':[refresh*3,duration+2,10]|max} %}
+          {% set extra = {'icon':icon_id} if icon_id else {} %}
+          {% set bar = {'progress':[[ (r/chosen.duration*100)|round(0)|int,0]|max,100]|min,('progressColor' if target.ng else 'progressC'): ('#%02X%02X%02X' | format(*progress_color) if target.ng else progress_color)} if progress and chosen.duration > 0 else {} %}
+          {% set effect = {('textBlinkMs' if target.ng else 'blinkText'):500} if alert and blink and r <= threshold else {} %}
+          {{ dict((base.items() | list) + (extra.items() | list) + (bar.items() | list) + (effect.items() | list)) | to_json }}{% endif %}
+    - action: mqtt.publish
+      continue_on_error: true
+      data:
+        topic: '{{ topic }}'
+        payload: '{{ payload }}'
+        retain: false
+        qos: 0
+    - if:
+      - condition: template
+        value_template: '{{ priority and chosen is not none }}'
+      then:
+      - action: mqtt.publish
+        continue_on_error: true
+        data:
+          topic: '{{ target.prefix }}/{{ "cmd/apps/switch" if target.ng else switch_path }}'
+          payload: |-
+            {{ app_name if target.ng else ({"name":app_name} | to_json) }}
+          retain: false
+) | map(attribute='entity_id') | select('in',ha_timers) | list if ha_timers else states | selectattr('entity_id','match','^timer_list[.]') | selectattr('state','match','^[1-9][0-9]*      {% set ns = namespace(out=[], covered=[]) %}
+      {% set amp = integration_entities('alexa_media') %}
+      {% set native = integration_entities('alexa_devices') %}
+      {% for kind, entities in [('alexa_media',amp),('alexa_devices',native)] %}
+        {% if source in ['auto',kind] %}
+          {% for e in entities %}
+            {% if not e.startswith('sensor.') or (alexa_sensors and e not in alexa_sensors)
+                or not has_value(e) or state_attr(e,'device_class') != 'timestamp' %}
+              {% continue %}
+            {% endif %}
+            {# Alexa Media Player exposes a timer attribute even on unnamed timers.
+               Alexa Devices exposes separate timestamp sensors identified by their entity IDs. #}
+            {% set is_timer = 'timer' in states[e].attributes if kind == 'alexa_media'
+                else e | regex_search('[._](timer|minuteur|minuterie)(_(suivant|suivante))?(_[0-9]+)?$') %}
+            {% if is_timer %}
+              {% set expiry = as_timestamp(states(e),0) %}
+              {% set d = device_id(e) %}
+              {% set name = device_attr(d,'name') | default(e,true) | lower | trim %}
+              {% set active = state_attr(e,'sorted_active') %}
+              {% if kind == 'alexa_media' and active is iterable and active is not string and active is not mapping and active | length > 0 %}
+                {% set ref = active[0].remainingTime | float(0) %}
+                {% for t in active if t.status == 'ON' %}
+                  {% set end = expiry + ((t.remainingTime | float(0) - ref) / 1000) %}
+                  {% if end > ts and t.id not in ns.out | map(attribute='id') | list %}
+                    {% set ns.out = ns.out + [{'id':t.id,'end':end,'duration':t.originalDurationInMillis | float(0)/1000,'created':t.createdDate | float(0)/1000,'label':t.timerLabel or 'Alexa','device':name,'area':area_id(e)}] %}
+                    {% set ns.covered = ns.covered + [name] %}
+                  {% endif %}
+                {% endfor %}
+              {% elif expiry > ts and (kind == 'alexa_media' or name not in ns.covered) %}
+                {% set ns.out = ns.out + [{'id':e,'end':expiry,'duration':0,'created':0,'label':state_attr(e,'timer') or 'Alexa','device':name,'area':area_id(e)}] %}
+                {% if kind == 'alexa_media' %}{% set ns.covered = ns.covered + [name] %}{% endif %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.out }}
+- if:
+  - condition: template
+    value_template: '{{ debug and (ts | int) % 60 < refresh }}'
+  then:
+  - action: system_log.write
+    data:
+      level: debug
+      message: 'Alexa AWTRIX: {{ targets | length }} displays, {{ timers | length }} timers'
+- repeat:
+    for_each: '{{ targets }}'
+    sequence:
+    - variables:
+        target: '{{ repeat.item }}'
+        eligible: |-
+          {{ timers if routing == 'all' else (timers | selectattr('area','eq',repeat.item.area) | list if repeat.item.area else []) }}
+    - variables:
+        chosen: |-
+          {% set ordered = eligible | sort(attribute='end') %}
+          {% if not ordered %}{{ none }}
+          {% elif strategy == 'latest' %}{{ (ordered | sort(attribute='created',reverse=true))[0] }}
+          {% elif strategy == 'rotation' %}{{ ordered[((ts | int) // (duration | int)) % (ordered | length)] }}
+          {% else %}{{ ordered[0] }}{% endif %}
+    - variables:
+        topic: '{{ target.prefix }}/{{ "cmd/apps/pushed" if target.ng else custom_path }}/{{ app_name }}'
+        payload: |-
+          {% if chosen is none %}{{ '' }}{% else %}
+          {% set r = [(chosen.end-ts) | round(0,'ceil') | int,0] | max %}
+          {% set h = r//3600 %}{% set m = (r%3600)//60 %}{% set s = r%60 %}
+          {% set clock = '%d:%02d:%02d' | format(h,m,s) if h else '%02d:%02d' | format(m,s) %}
+          {% set text = (chosen.label ~ ' ' ~ clock) if label_mode == 'timer' else ((chosen.device ~ ' ' ~ clock) if label_mode == 'device' else clock) %}
+          {% set rgb = alert_color if alert and r <= threshold else color %}
+          {% set ttl = [refresh*3,duration+2,10]|max %}
+          {% set base = {'text':text,'textColor':'#%02X%02X%02X' | format(*rgb),'durationMs':duration*1000,'lifetimeMs':ttl*1000,'lifetimeExpiry':'remove'} if target.ng else {'text':text,'color':alert_color if alert and r <= threshold else color,'duration':duration,'lifetime':[refresh*3,duration+2,10]|max} %}
+          {% set extra = {'icon':icon_id} if icon_id else {} %}
+          {% set bar = {'progress':[[ (r/chosen.duration*100)|round(0)|int,0]|max,100]|min,('progressColor' if target.ng else 'progressC'): ('#%02X%02X%02X' | format(*progress_color) if target.ng else progress_color)} if progress and chosen.duration > 0 else {} %}
+          {% set effect = {('textBlinkMs' if target.ng else 'blinkText'):500} if alert and blink and r <= threshold else {} %}
+          {{ dict((base.items() | list) + (extra.items() | list) + (bar.items() | list) + (effect.items() | list)) | to_json }}{% endif %}
+    - action: mqtt.publish
+      continue_on_error: true
+      data:
+        topic: '{{ topic }}'
+        payload: '{{ payload }}'
+        retain: false
+        qos: 0
+    - if:
+      - condition: template
+        value_template: '{{ priority and chosen is not none }}'
+      then:
+      - action: mqtt.publish
+        continue_on_error: true
+        data:
+          topic: '{{ target.prefix }}/{{ "cmd/apps/switch" if target.ng else switch_path }}'
+          payload: |-
+            {{ app_name if target.ng else ({"name":app_name} | to_json) }}
+          retain: false
+) | map(attribute='entity_id') | list }}
+    list_response: {}
+- if:
+  - condition: template
+    value_template: "{{ source in ['all','timer_list'] and list_targets | length > 0 }}"
+  then:
+  - action: timer_list.get_timers
+    target:
+      entity_id: '{{ list_targets }}'
+    data:
+      status: active
+    response_variable: list_response
+    continue_on_error: true
+- variables:
     timers: |-
       {% set ns = namespace(out=[], covered=[]) %}
       {% set amp = integration_entities('alexa_media') %}
