@@ -51,20 +51,28 @@ Les minuteurs actifs sont affichés, les réveils Alexa sont exclus. Les minuteu
 ## Architecture
 
 ```mermaid
-flowchart TD
- subgraph HA["Home Assistant"]
+flowchart LR
+ subgraph EXISTING["EXISTANT — Alexa"]
+ direction TB
  A["Alexa Media Player (HACS)"] --> F["Filtrage des réveils et rappels"]
  B["Alexa Devices"] --> F
- C["Minuteurs natifs : timer"] --> N
- D["timer_list — expérimental"] --> N
- F --> N["Normalisation des minuteurs actifs"]
- N --> M["Blueprint — moteur commun"]
- M --> S["Sélection et routage"]
- S --> P["Décompte, couleurs, icône et progression"]
  end
- P --> Q["Broker MQTT"]
+ subgraph NEW["NOUVEAU — Home Assistant 0.4.0"]
+ direction TB
+ C["Home Assistant Timer (timer)"]
+ D["Timer List (timer_list) — expérimental"]
+ end
+ F --> N["Normalisation des minuteurs"]
+ C --> N
+ D --> N
+ N --> M["Moteur existant"]
+ M --> Q["MQTT"]
  Q --> W["AWTRIX 3"]
  Q --> X["AWTRIX NG"]
+ classDef existing fill:#dbeafe,stroke:#2563eb,color:#172554
+ classDef added fill:#dcfce7,stroke:#16a34a,color:#14532d
+ class A,B,F existing
+ class C,D added
 ```
 
 ## Développement
