@@ -6,7 +6,7 @@
   "alexa_sensors.name": "Capteurs de minuteurs Alexa (facultatif)",
   "alexa_sensors.description": ">-\n        Sélectionnez uniquement les capteurs de minuteurs souhaités. Laissez vide pour la découverte automatique. Par défaut : liste vide.",
   "source.name": "Intégration Alexa (facultatif)",
-  "source.description": "auto : Alexa uniquement, priorité HACS ; all : toutes les sources ; alexa_media, alexa_devices, timer ou timer_list : source exclusive.",
+  "source.description": "\"auto : Alexa uniquement, priorité HACS ; all : toutes les sources ; alexa_media, alexa_devices, timer ou timer_list : source exclusive.\"",
   "routing.name": "Routage des minuteurs (facultatif)",
   "routing.description": ">-\n        all : tous les afficheurs ; room : uniquement les afficheurs dans la même pièce Home Assistant que le capteur. Par défaut : all.",
   "strategy.name": "Gestion des minuteurs simultanés (facultatif)",
@@ -46,5 +46,5 @@
   "threshold.name": "Seuil d’alerte (facultatif)",
   "threshold.description": ">-\n        Temps restant en secondes à partir duquel l’alerte s’active (1 à 600). Sans effet si l’alerte est désactivée. Par défaut : 60 secondes.",
   "ha_timers.name": "Minuteurs Home Assistant (facultatif)",
-  "ha_timers.description": "Sélectionnez les entités timer ou timer_list. Vide : découverte automatique."
+  "ha_timers.description": "\"Sélectionnez les entités timer ou timer_list. Vide : découverte automatique.\""
 }
