@@ -21,7 +21,7 @@ Requirements: Home Assistant, working MQTT, AWTRIX 3 or NG, and a timer source: 
 ## Features
 
 - Automatic discovery and manual device selection
-- Multiple Alexa devices and displays, global or room routing
+- Multiple Alexa and Home Assistant timer sources and displays, global or room routing
 - Earliest, latest and rotation strategies
 - Configurable colors, icon, progress and warning
 - Two MQTT protocols and two languages
@@ -52,16 +52,19 @@ Only active timers are displayed; Alexa alarms are excluded. Classic timers were
 
 ```mermaid
 flowchart TD
- A[Shared YAML template] --> D[Python build]
- B[FR JSON] --> D
- C[EN JSON] --> D
- D --> E[FR Blueprint]
- D --> F[EN Blueprint]
- E --> G[Home Assistant]
- F --> G
- G --> H[MQTT]
- H --> I[AWTRIX 3]
- H --> J[AWTRIX NG]
+ subgraph HA["Home Assistant"]
+ A["Alexa Media Player (HACS)"] --> F["Exclude alarms and reminders"]
+ B["Alexa Devices"] --> F
+ C["Native timers: timer"] --> N
+ D["timer_list — experimental"] --> N
+ F --> N["Normalize active timers"]
+ N --> M["Blueprint — shared engine"]
+ M --> S["Selection and routing"]
+ S --> P["Countdown, colors, icon and progress"]
+ end
+ P --> Q["MQTT broker"]
+ Q --> W["AWTRIX 3"]
+ Q --> X["AWTRIX NG"]
 ```
 
 ## Development
