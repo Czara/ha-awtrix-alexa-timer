@@ -2,7 +2,7 @@
 
 [English](README.md) · [Français](README.fr.md)
 
-[![MIT-0](https://img.shields.io/badge/license-MIT--0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-0.3.0--beta-orange.svg)](CHANGELOG.md) [![Build](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml/badge.svg)](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml)
+[![MIT-0](https://img.shields.io/badge/license-MIT--0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-0.4.0--beta-orange.svg)](CHANGELOG.md) [![Build](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml/badge.svg)](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml)
 
 Display Alexa countdown timers on AWTRIX 3 and AWTRIX NG with Home Assistant and MQTT.
 
@@ -10,11 +10,11 @@ Display Alexa countdown timers on AWTRIX 3 and AWTRIX NG with Home Assistant and
 
 **Français**
 
-[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Fmain%2Fblueprints%2Falexa_timer_fr.yaml)
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Ffeature%2F0.4.0-native-timers%2Fblueprints%2Falexa_timer_fr.yaml)
 
 **English**
 
-[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Fmain%2Fblueprints%2Falexa_timer_en.yaml)
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Ffeature%2F0.4.0-native-timers%2Fblueprints%2Falexa_timer_en.yaml)
 
 Requirements: Home Assistant, working MQTT, AWTRIX 3 or NG, Alexa Media Player (HACS) or Alexa Devices. Import the blueprint, create an automation and enable it. No mandatory helpers or Python for end users.
 
@@ -30,7 +30,7 @@ Requirements: Home Assistant, working MQTT, AWTRIX 3 or NG, Alexa Media Player (
 ## Documentation
 
 - [Installation](docs/en/installation.md)
-- [All 22 configuration inputs](docs/en/configuration.md)
+- [All 23 configuration inputs](docs/en/configuration.md)
 - [Architecture](docs/en/architecture.md)
 - [Development and Python generator](docs/en/development.md)
 - [Translation and new languages](docs/en/translation.md)
@@ -68,3 +68,9 @@ Edit the shared template and JSON catalogs, then regenerate outputs. Beta: exact
 [Issues](https://github.com/Czara/ha-awtrix-alexa-timer/issues) · [Changelog](CHANGELOG.md) · [MIT-0](LICENSE)
 
 Free use, modification and redistribution without attribution requirements.
+
+## New in 0.4.0 beta
+
+`auto` retains Alexa-only behavior. `all` combines Alexa, `timer` and `timer_list`. `timer` and `timer_list` select an exclusive native source. The optional `ha_timers` input selects native entities; empty enables discovery. Only active timers are displayed. Lists require Home Assistant 2026.12 and a providing integration. Local `timer_list.get_timers` is called at each refresh when an active list is selected. Test pause, resume, time extension, cancellation, restart, Alexa alarms and older HA versions. Runtime validation pending.
+
+https://www.home-assistant.io/integrations/timer_list/
