@@ -1,0 +1,35 @@
+name: Blueprint syntax validation
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml jinja2
+      - run: python scripts/build.py --check
+      - run: |
+          python - <<'PY'
+          import pathlib, yaml, jinja2
+          class Loader(yaml.SafeLoader):
+              pass
+          Loader.add_constructor('!input', lambda loader, node: loader.construct_scalar(node))
+          env = jinja2.Environment(extensions=['jinja2.ext.loopcontrols'])
+          def walk(value):
+              if isinstance(value, dict):
+                  for v in value.values():
+                      walk(v)
+              elif isinstance(value, list):
+                  for v in value:
+                      walk(v)
+              elif isinstance(value, str) and ('{{' in value or '{%' in value):
+                  env.parse(value)
+          for path in pathlib.Path('blueprints').glob('*.yaml'):
+              data = yaml.load(path.read_text(encoding='utf-8'), Loader=Loader)
+              assert data['blueprint']['domain'] == 'automation'
+              assert isinstance(data['actions'], list)
+              walk(data)
+              print(f'{path}: YAML and Jinja syntax OK')
+          PY

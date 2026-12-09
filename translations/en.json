@@ -1,12 +1,12 @@
 {
-  "blueprint.name": "Alexa Timer for AWTRIX 0.3.0 beta (EN)",
-  "blueprint.description": "Alexa timers on AWTRIX 3 and NG via MQTT. Beta release.",
+  "blueprint.name": "Alexa Timer for AWTRIX 0.4.0 (EN)",
+  "blueprint.description": "Alexa and Home Assistant timers on AWTRIX 3 and NG via MQTT.",
   "awtrix_devices.name": "AWTRIX displays (optional)",
   "awtrix_devices.description": ">-\n        Select destination displays. Leave empty to automatically discover compatible AWTRIX devices. Default: empty list.",
   "alexa_sensors.name": "Alexa timer sensors (optional)",
   "alexa_sensors.description": ">-\n        Select only the desired timer sensors. Leave empty for automatic discovery. Default: empty list.",
-  "source.name": "Alexa integration (optional)",
-  "source.description": ">-\n        auto prefers Alexa Media Player; alexa_media uses HACS only; alexa_devices uses the native integration only. Default: auto.",
+  "source.name": "Timer source (optional)",
+  "source.description": "\"auto: Alexa only, prefer HACS; all: all sources; alexa_media, alexa_devices, timer or timer_list: exclusive source.\"",
   "routing.name": "Timer routing (optional)",
   "routing.description": ">-\n        all: all displays; room: only displays in the same Home Assistant area as the sensor. Default: all.",
   "strategy.name": "Multiple timer strategy (optional)",
@@ -44,5 +44,7 @@
   "duration.name": "Display and rotation duration (optional)",
   "duration.description": ">-\n        Requested firmware display duration and rotation interval between timers (1–60 seconds). Default: 5 seconds.",
   "threshold.name": "Alert threshold (optional)",
-  "threshold.description": ">-\n        Remaining seconds at which the alert activates (1–600). No effect if alerts are disabled. Default: 60 seconds."
+  "threshold.description": ">-\n        Remaining seconds at which the alert activates (1–600). No effect if alerts are disabled. Default: 60 seconds.",
+  "ha_timers.name": "Home Assistant timers (optional)",
+  "ha_timers.description": "\"Select timer or timer_list entities. Empty: automatic discovery.\""
 }

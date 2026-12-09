@@ -1,6 +1,6 @@
 blueprint:
-  name: Alexa Timer for AWTRIX 0.3.0 beta (FR)
-  description: Minuteurs Alexa sur AWTRIX 3 et NG via MQTT. Version bêta.
+  name: Alexa Timer for AWTRIX 0.4.0 (FR)
+  description: Minuteurs Alexa et Home Assistant sur AWTRIX 3 et NG via MQTT.
   domain: automation
   input:
     awtrix_devices:
@@ -26,9 +26,8 @@ blueprint:
           - domain: sensor
             device_class: timestamp
     source:
-      name: Intégration Alexa (facultatif)
-      description: >-
-        auto : privilégie Alexa Media Player ; alexa_media : HACS uniquement ; alexa_devices : intégration native uniquement. Par défaut : auto.
+      name: Source des minuteurs (facultatif)
+      description: "auto : Alexa uniquement, priorité HACS ; all : toutes les sources ; alexa_media, alexa_devices, timer ou timer_list : source exclusive."
       default: auto
       selector:
         select:
@@ -36,6 +35,19 @@ blueprint:
           - auto
           - alexa_media
           - alexa_devices
+          - all
+          - timer
+          - timer_list
+    ha_timers:
+      name: Minuteurs Home Assistant (facultatif)
+      description: "Sélectionnez les entités timer ou timer_list. Vide : découverte automatique."
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+          - domain: timer
+          - domain: timer_list
     routing:
       name: Routage des minuteurs (facultatif)
       description: >-
@@ -215,6 +227,7 @@ variables:
   awtrix_devices: !input 'awtrix_devices'
   alexa_sensors: !input 'alexa_sensors'
   source: !input 'source'
+  ha_timers: !input 'ha_timers'
   routing: !input 'routing'
   strategy: !input 'strategy'
   priority: !input 'priority'
@@ -257,12 +270,33 @@ actions:
         {% endif %}
       {% endfor %}
       {{ ns.out }}
+    list_targets: |-
+      {% set ns = namespace(out=[]) %}
+      {% for s in states if s.entity_id.startswith('timer_list.') and s.state | int(0) > 0 %}
+        {% if not ha_timers or s.entity_id in ha_timers %}
+          {% set ns.out = ns.out + [s.entity_id] %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.out }}
+    list_response: {}
+- if:
+  - condition: template
+    value_template: "{{ source in ['all','timer_list'] and list_targets | length > 0 }}"
+  then:
+  - action: timer_list.get_timers
+    target:
+      entity_id: '{{ list_targets }}'
+    data:
+      status: active
+    response_variable: list_response
+    continue_on_error: true
+- variables:
     timers: |-
       {% set ns = namespace(out=[], covered=[]) %}
       {% set amp = integration_entities('alexa_media') %}
       {% set native = integration_entities('alexa_devices') %}
       {% for kind, entities in [('alexa_media',amp),('alexa_devices',native)] %}
-        {% if source in ['auto',kind] %}
+        {% if source in ['auto','all',kind] %}
           {% for e in entities %}
             {% if not e.startswith('sensor.') or (alexa_sensors and e not in alexa_sensors)
                 or not has_value(e) or state_attr(e,'device_class') != 'timestamp' %}
@@ -294,6 +328,25 @@ actions:
           {% endfor %}
         {% endif %}
       {% endfor %}
+      {% if source in ['all','timer'] %}
+        {% for s in states | selectattr('entity_id','match','^timer[.]') | selectattr('state','eq','active') if not ha_timers or s.entity_id in ha_timers %}
+          {% set end = as_timestamp(s.attributes.finishes_at | default(none),0) %}
+          {% set duration = as_timedelta(s.attributes.duration | default('00:00:00')) %}
+          {% if end > ts %}
+            {% set ns.out = ns.out + [{'id':s.entity_id,'end':end,'duration':duration.total_seconds() if duration else 0,'created':as_timestamp(s.last_changed,0),'label':s.name,'device':s.name,'area':area_id(s.entity_id)}] %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      {% if source in ['all','timer_list'] and list_response is mapping %}
+        {% for e, result in list_response.items() %}
+          {% for item in result.timers | default([]) if item.status == 'active' %}
+            {% set end = as_timestamp(item.finishes_at,0) %}
+            {% if end > ts %}
+              {% set ns.out = ns.out + [{'id':e ~ ':' ~ item.timer_id,'end':end,'duration':item.total_duration | float(0),'created':as_timestamp(item.created_at,0),'label':item.name or state_attr(e,'friendly_name') or e,'device':state_attr(e,'friendly_name') or e,'area':area_id(e)}] %}
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      {% endif %}
       {{ ns.out }}
 - if:
   - condition: template
