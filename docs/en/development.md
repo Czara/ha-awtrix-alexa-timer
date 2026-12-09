@@ -28,3 +28,14 @@ GitHub Actions runs the check on pushes and pull requests. It is not a Home Assi
 ---
 
 [Installation](installation.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Development](development.md) · [Translation](translation.md) · [MQTT](mqtt.md) · [Troubleshooting](troubleshooting.md) · [Testing](testing.md)
+
+## Blueprint generation
+
+```mermaid
+flowchart TD
+ A[Shared YAML template] --> D[build.py]
+ B[fr.json] --> D
+ C[en.json] --> D
+ D --> E[Blueprint FR]
+ D --> F[Blueprint EN]
+```
