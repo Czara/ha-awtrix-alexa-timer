@@ -21,7 +21,7 @@ Prérequis : Home Assistant, MQTT opérationnel, AWTRIX 3 ou NG, et une source d
 ## Fonctionnalités
 
 - Découverte automatique et sélection manuelle des équipements
-- Plusieurs Alexa et afficheurs, routage global ou par pièce
+- Plusieurs sources Alexa et Home Assistant, plusieurs afficheurs, routage global ou par pièce
 - Stratégies prochaine échéance, dernier créé et rotation
 - Couleurs, icône, progression et alerte configurables
 - Deux protocoles MQTT et deux langues
@@ -52,16 +52,19 @@ Les minuteurs actifs sont affichés, les réveils Alexa sont exclus. Les minuteu
 
 ```mermaid
 flowchart TD
- A[Shared YAML template] --> D[Python build]
- B[FR JSON] --> D
- C[EN JSON] --> D
- D --> E[FR Blueprint]
- D --> F[EN Blueprint]
- E --> G[Home Assistant]
- F --> G
- G --> H[MQTT]
- H --> I[AWTRIX 3]
- H --> J[AWTRIX NG]
+ subgraph HA["Home Assistant"]
+ A["Alexa Media Player (HACS)"] --> F["Filtrage des réveils et rappels"]
+ B["Alexa Devices"] --> F
+ C["Minuteurs natifs : timer"] --> N
+ D["timer_list — expérimental"] --> N
+ F --> N["Normalisation des minuteurs actifs"]
+ N --> M["Blueprint — moteur commun"]
+ M --> S["Sélection et routage"]
+ S --> P["Décompte, couleurs, icône et progression"]
+ end
+ P --> Q["Broker MQTT"]
+ Q --> W["AWTRIX 3"]
+ Q --> X["AWTRIX NG"]
 ```
 
 ## Développement
