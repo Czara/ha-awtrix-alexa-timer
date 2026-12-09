@@ -4,24 +4,29 @@
 
 [Installation](installation.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Development](development.md) · [Translation](translation.md) · [MQTT](mqtt.md) · [Troubleshooting](troubleshooting.md) · [Testing](testing.md)
 
-The shared template contains YAML and Jinja2 logic. JSON catalogs hold localized fragments. The generator produces a standalone blueprint per language.
+## Runtime infrastructure
+
+All four sources feed the same processing engine.
 
 ```mermaid
 flowchart TD
- A[Template YAML] --> D[build.py]
- B[fr.json] --> D
- C[en.json] --> D
- D --> E[Blueprint FR]
- D --> F[Blueprint EN]
- E --> G[Home Assistant]
- F --> G
- G --> H[MQTT]
- H --> I[AWTRIX 3]
- H --> J[AWTRIX NG]
+ subgraph HA["Home Assistant"]
+ A["Alexa Media Player (HACS)"] --> F["Exclude alarms and reminders"]
+ B["Alexa Devices"] --> F
+ C["Native timers: timer"] --> N
+ D["timer_list — experimental"] --> N
+ F --> N["Normalize active timers"]
+ N --> M["Blueprint — shared engine"]
+ M --> S["Selection and routing"]
+ S --> P["Countdown, colors, icon and progress"]
+ end
+ P --> Q["MQTT broker"]
+ Q --> W["AWTRIX 3"]
+ Q --> X["AWTRIX NG"]
 ```
 
 
-Home Assistant runs generated YAML, not Python. Countdown is calculated locally from Alexa deadlines. MQTT discovery uses Blueforcer devices and prefix sensors. Alexa Devices may expose only the next deadline, without original duration or timer name.
+Home Assistant runs generated YAML, not Python. Countdown is calculated locally from Alexa and Home Assistant deadlines. MQTT discovery uses Blueforcer devices and prefix sensors. Alexa Devices may expose only the next deadline, without original duration or timer name.
 
 ---
 
