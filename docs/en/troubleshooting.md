@@ -20,3 +20,5 @@ Enable debug and inspect Home Assistant logs. When opening an [issue](https://gi
 ---
 
 [Installation](installation.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Development](development.md) · [Translation](translation.md) · [MQTT](mqtt.md) · [Troubleshooting](troubleshooting.md) · [Testing](testing.md)
+
+Disable older automations targeting the same timers and displays to avoid duplicate countdowns.
