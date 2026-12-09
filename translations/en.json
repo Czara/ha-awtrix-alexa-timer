@@ -6,7 +6,7 @@
   "alexa_sensors.name": "Alexa timer sensors (optional)",
   "alexa_sensors.description": ">-\n        Select only the desired timer sensors. Leave empty for automatic discovery. Default: empty list.",
   "source.name": "Alexa integration (optional)",
-  "source.description": "auto: Alexa only, prefer HACS; all: all sources; alexa_media, alexa_devices, timer or timer_list: exclusive source.",
+  "source.description": "\"auto: Alexa only, prefer HACS; all: all sources; alexa_media, alexa_devices, timer or timer_list: exclusive source.\"",
   "routing.name": "Timer routing (optional)",
   "routing.description": ">-\n        all: all displays; room: only displays in the same Home Assistant area as the sensor. Default: all.",
   "strategy.name": "Multiple timer strategy (optional)",
@@ -46,5 +46,5 @@
   "threshold.name": "Alert threshold (optional)",
   "threshold.description": ">-\n        Remaining seconds at which the alert activates (1–600). No effect if alerts are disabled. Default: 60 seconds.",
   "ha_timers.name": "Home Assistant timers (optional)",
-  "ha_timers.description": "Select timer or timer_list entities. Empty: automatic discovery."
+  "ha_timers.description": "\"Select timer or timer_list entities. Empty: automatic discovery.\""
 }
