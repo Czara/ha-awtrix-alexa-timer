@@ -51,20 +51,28 @@ Only active timers are displayed; Alexa alarms are excluded. Classic timers were
 ## Architecture
 
 ```mermaid
-flowchart TD
- subgraph HA["Home Assistant"]
+flowchart LR
+ subgraph EXISTING["EXISTING — Alexa"]
+ direction TB
  A["Alexa Media Player (HACS)"] --> F["Exclude alarms and reminders"]
  B["Alexa Devices"] --> F
- C["Native timers: timer"] --> N
- D["timer_list — experimental"] --> N
- F --> N["Normalize active timers"]
- N --> M["Blueprint — shared engine"]
- M --> S["Selection and routing"]
- S --> P["Countdown, colors, icon and progress"]
  end
- P --> Q["MQTT broker"]
+ subgraph NEW["NEW — Home Assistant 0.4.0"]
+ direction TB
+ C["Home Assistant Timer (timer)"]
+ D["Timer List (timer_list) — experimental"]
+ end
+ F --> N["Timer normalization"]
+ C --> N
+ D --> N
+ N --> M["Existing engine"]
+ M --> Q["MQTT"]
  Q --> W["AWTRIX 3"]
  Q --> X["AWTRIX NG"]
+ classDef existing fill:#dbeafe,stroke:#2563eb,color:#172554
+ classDef added fill:#dcfce7,stroke:#16a34a,color:#14532d
+ class A,B,F existing
+ class C,D added
 ```
 
 ## Development
