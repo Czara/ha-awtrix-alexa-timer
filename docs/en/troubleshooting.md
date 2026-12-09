@@ -7,7 +7,10 @@
 | Symptom | Action |
 |---|---|
 | No display | Check MQTT, discovery and prefix |
-| No timer | Check Alexa timestamp sensors and selected integration |
+| No timer | Check selected source, Alexa sensors or active native timer entities |
+| Duplicate countdowns or inconsistent colors | Disable overlapping automations; remove stale MQTT apps if needed |
+| Native timer missing | Select timer or all; check active state and ha_timers selection |
+| timer_list missing | Check compatible provider; experimental support |
 | Missing icon | Install icon or clear field |
 | No progress | Check original duration, often absent with Alexa Devices |
 | Wrong room | Check Home Assistant area assignments |
