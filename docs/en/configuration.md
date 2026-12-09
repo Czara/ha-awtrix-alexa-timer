@@ -10,7 +10,8 @@ All inputs are optional. Defaults are listed below.
 |---|---|---|
 | `awtrix_devices` | [] | Destination displays; empty = discovery |
 | `alexa_sensors` | [] | Timer sensors; empty = discovery |
-| `source` | auto | auto, alexa_media, alexa_devices |
+| `source` | auto | auto (Alexa), alexa_media, alexa_devices, timer, timer_list (experimental), all |
+| `ha_timers` | [] | timer or timer_list entities; empty = discovery |
 | `routing` | all | all: all displays; room: same area |
 | `strategy` | nearest | nearest: earliest expiry; latest: newest; rotation: alternate |
 | `priority` | false | Force app selection (experimental) |
@@ -37,8 +38,6 @@ For room routing, assign sensors and displays to Home Assistant areas. Progress 
 
 [Installation](installation.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Development](development.md) · [Translation](translation.md) · [MQTT](mqtt.md) · [Troubleshooting](troubleshooting.md) · [Testing](testing.md)
 
-## New in 0.4.0
+## Source selection
 
-`auto` retains Alexa-only behavior. `all` combines Alexa, `timer` and `timer_list`. `timer` and `timer_list` select an exclusive native source. The optional `ha_timers` input selects native entities; empty enables discovery. Only active timers are displayed. Lists require Home Assistant 2026.12 and a providing integration. Local `timer_list.get_timers` is called at each refresh when an active list is selected. Test pause, resume, time extension, cancellation, restart, Alexa alarms and older HA versions. Native timer display validated on AWTRIX 3 and NG; timer_list remains experimental.
-
-https://www.home-assistant.io/integrations/timer_list/
+`auto` preserves existing Alexa behavior. `timer` works without Alexa. `all` combines sources. `timer_list` requires Home Assistant 2026.12 and a compatible provider; experimental and not runtime-tested. Paused native timers are not displayed.
