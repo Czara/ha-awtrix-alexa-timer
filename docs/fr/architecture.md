@@ -27,8 +27,6 @@ Home Assistant exécute les fichiers générés, pas Python. Le compte à rebour
 
 [Installation](installation.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Développement](developpement.md) · [Traduction](traduction.md) · [MQTT](mqtt.md) · [Dépannage](depannage.md) · [Recette](tests.md)
 
-## Nouveautés 0.4.0
+## Collecte des sources
 
-Le mode `auto` conserve Alexa uniquement. `all` combine Alexa, `timer` et `timer_list`. Les modes `timer` et `timer_list` sélectionnent une source native exclusive. Le nouveau paramètre facultatif `ha_timers` sélectionne les entités natives ; vide = découverte automatique. Seuls les minuteurs actifs sont affichés. Les listes nécessitent Home Assistant 2026.12 et une intégration qui les fournit. La lecture locale `timer_list.get_timers` est effectuée à chaque rafraîchissement si une liste active est sélectionnée. Tester la pause, la reprise, l’ajout de temps, l’annulation, le redémarrage, les réveils Alexa et les anciennes versions HA. Affichage timer validé sur AWTRIX 3 et NG ; timer_list reste expérimental.
-
-https://www.home-assistant.io/integrations/timer_list/
+Le moteur normalise les capteurs Alexa et les entités `timer` actives en une liste commune (échéance, durée, nom, pièce). Le mode expérimental `timer_list` utilise le service local `timer_list.get_timers` pour les listes actives. La sélection, le routage et la publication MQTT restent communs.
