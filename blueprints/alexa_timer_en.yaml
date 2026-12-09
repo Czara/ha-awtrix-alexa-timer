@@ -27,7 +27,7 @@ blueprint:
             device_class: timestamp
     source:
       name: Alexa integration (optional)
-      description: auto: Alexa only, prefer HACS; all: all sources; alexa_media, alexa_devices, timer or timer_list: exclusive source.
+      description: "auto: Alexa only, prefer HACS; all: all sources; alexa_media, alexa_devices, timer or timer_list: exclusive source."
       default: auto
       selector:
         select:
@@ -40,7 +40,7 @@ blueprint:
           - timer_list
     ha_timers:
       name: Home Assistant timers (optional)
-      description: Select timer or timer_list entities. Empty: automatic discovery.
+      description: "Select timer or timer_list entities. Empty: automatic discovery."
       default: []
       selector:
         entity:
