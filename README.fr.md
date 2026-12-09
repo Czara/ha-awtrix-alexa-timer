@@ -2,7 +2,7 @@
 
 [English](README.md) · [Français](README.fr.md)
 
-[![MIT-0](https://img.shields.io/badge/license-MIT--0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-0.4.0--beta-orange.svg)](CHANGELOG.md) [![Build](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml/badge.svg)](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml)
+[![MIT-0](https://img.shields.io/badge/license-MIT--0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-0.4.0-blue.svg)](CHANGELOG.md) [![Build](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml/badge.svg)](https://github.com/Czara/ha-awtrix-alexa-timer/actions/workflows/build.yml)
 
 Affichez les comptes à rebours Alexa sur AWTRIX 3 et AWTRIX NG avec Home Assistant et MQTT.
 
@@ -10,11 +10,11 @@ Affichez les comptes à rebours Alexa sur AWTRIX 3 et AWTRIX NG avec Home Assist
 
 **Français**
 
-[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Ffeature%2F0.4.0-native-timers%2Fblueprints%2Falexa_timer_fr.yaml)
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Fmain%2Fblueprints%2Falexa_timer_fr.yaml)
 
 **English**
 
-[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Ffeature%2F0.4.0-native-timers%2Fblueprints%2Falexa_timer_en.yaml)
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCzara%2Fha-awtrix-alexa-timer%2Fblob%2Fmain%2Fblueprints%2Falexa_timer_en.yaml)
 
 Prérequis : Home Assistant, MQTT opérationnel, AWTRIX 3 ou NG, Alexa Media Player (HACS) ou Alexa Devices. Importer le Blueprint, créer une automatisation et l’activer. Aucun helper obligatoire, ni Python pour l’utilisateur.
 
@@ -69,8 +69,10 @@ Modifier le moteur commun et les catalogues JSON, puis régénérer les fichiers
 
 Utilisation, modification et redistribution libres sans obligation d’attribution.
 
-## Nouveautés 0.4.0 bêta
+## Nouveautés 0.4.0
 
-Le mode `auto` conserve Alexa uniquement. `all` combine Alexa, `timer` et `timer_list`. Les modes `timer` et `timer_list` sélectionnent une source native exclusive. Le nouveau paramètre facultatif `ha_timers` sélectionne les entités natives ; vide = découverte automatique. Seuls les minuteurs actifs sont affichés. Les listes nécessitent Home Assistant 2026.12 et une intégration qui les fournit. La lecture locale `timer_list.get_timers` est effectuée à chaque rafraîchissement si une liste active est sélectionnée. Tester la pause, la reprise, l’ajout de temps, l’annulation, le redémarrage, les réveils Alexa et les anciennes versions HA. Validation en conditions réelles en attente.
+Le mode `auto` conserve Alexa uniquement. `all` combine Alexa, `timer` et `timer_list`. Les modes `timer` et `timer_list` sélectionnent une source native exclusive. Le nouveau paramètre facultatif `ha_timers` sélectionne les entités natives ; vide = découverte automatique. Seuls les minuteurs actifs sont affichés. Les listes nécessitent Home Assistant 2026.12 et une intégration qui les fournit. La lecture locale `timer_list.get_timers` est effectuée à chaque rafraîchissement si une liste active est sélectionnée. Tester la pause, la reprise, l’ajout de temps, l’annulation, le redémarrage, les réveils Alexa et les anciennes versions HA. Affichage timer validé sur AWTRIX 3 et NG ; timer_list reste expérimental.
 
 https://www.home-assistant.io/integrations/timer_list/
+
+**Important :** désactivez les anciennes automatisations ciblant les mêmes minuteurs et afficheurs pour éviter les doubles comptes à rebours. Le support `timer_list` reste expérimental et non testé en conditions réelles.
