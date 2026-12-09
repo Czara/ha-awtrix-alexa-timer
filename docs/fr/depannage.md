@@ -20,3 +20,5 @@ Activer debug et consulter les journaux Home Assistant. Pour une [issue](https:/
 ---
 
 [Installation](installation.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Développement](developpement.md) · [Traduction](traduction.md) · [MQTT](mqtt.md) · [Dépannage](depannage.md) · [Recette](tests.md)
+
+Désactivez les anciennes automatisations ciblant les mêmes minuteurs et afficheurs pour éviter les doubles comptes à rebours.
