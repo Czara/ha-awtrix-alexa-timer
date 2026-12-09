@@ -1,6 +1,6 @@
 blueprint:
-  name: Alexa Timer for AWTRIX 0.4.0 beta (EN)
-  description: Alexa and Home Assistant timers on AWTRIX 3 and NG via MQTT. Beta release.
+  name: Alexa Timer for AWTRIX 0.4.0 (EN)
+  description: Alexa and Home Assistant timers on AWTRIX 3 and NG via MQTT.
   domain: automation
   input:
     awtrix_devices:
@@ -26,7 +26,7 @@ blueprint:
           - domain: sensor
             device_class: timestamp
     source:
-      name: Alexa integration (optional)
+      name: Timer source (optional)
       description: "auto: Alexa only, prefer HACS; all: all sources; alexa_media, alexa_devices, timer or timer_list: exclusive source."
       default: auto
       selector:
