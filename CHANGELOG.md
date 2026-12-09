@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 beta
+- Add optional native timer and timer_list sources; all combines sources.
+- Preserve Alexa-only auto mode and existing inputs.
+- Active timers only; timer_list reads local service responses.
+- Runtime validation pending.
+
+## 0.3.1
+- Exclude Alexa alarms and reminders from countdowns.
+
 ## 0.3.0 beta
 - Added MIT-0 license and bilingual licensing documentation.
 - Shared runtime template and FR/EN translation catalogs.
