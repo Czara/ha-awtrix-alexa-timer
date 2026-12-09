@@ -28,3 +28,14 @@ GitHub Actions lance le contrôle sur push et pull request. Ce contrôle ne vali
 ---
 
 [Installation](installation.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Développement](developpement.md) · [Traduction](traduction.md) · [MQTT](mqtt.md) · [Dépannage](depannage.md) · [Recette](tests.md)
+
+## Génération des Blueprints
+
+```mermaid
+flowchart TD
+ A[Shared YAML template] --> D[build.py]
+ B[fr.json] --> D
+ C[en.json] --> D
+ D --> E[Blueprint FR]
+ D --> F[Blueprint EN]
+```
