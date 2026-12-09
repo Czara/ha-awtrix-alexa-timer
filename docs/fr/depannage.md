@@ -7,7 +7,10 @@
 | Symptôme | Action |
 |---|---|
 | Aucun afficheur | Vérifier MQTT, découverte et préfixe |
-| Aucun minuteur | Vérifier les capteurs timestamp Alexa et l’intégration choisie |
+| Aucun minuteur | Vérifier la source choisie, les capteurs Alexa ou les entités natives actives |
+| Deux compteurs ou couleurs incohérentes | Désactiver les automatisations concurrentes ; supprimer les anciennes applications MQTT si nécessaire |
+| Minuteur natif absent | Choisir timer ou all ; vérifier état active et sélection ha_timers |
+| timer_list absent | Vérifier le fournisseur compatible ; support expérimental |
 | Icône absente | Installer l’icône ou vider le champ |
 | Pas de progression | Vérifier la durée initiale, souvent absente avec Alexa Devices |
 | Mauvaise pièce | Vérifier les affectations Home Assistant |
