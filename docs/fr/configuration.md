@@ -10,7 +10,8 @@ Tous les paramètres sont facultatifs. Les valeurs par défaut sont indiquées c
 |---|---|---|
 | `awtrix_devices` | [] | Afficheurs destinataires ; vide = découverte |
 | `alexa_sensors` | [] | Capteurs de minuteurs ; vide = découverte |
-| `source` | auto | auto, alexa_media, alexa_devices |
+| `source` | auto | auto (Alexa), alexa_media, alexa_devices, timer, timer_list (expérimental), all |
+| `ha_timers` | [] | Entités timer ou timer_list ; vide = découverte |
 | `routing` | all | all : tous ; room : même pièce |
 | `strategy` | nearest | nearest : échéance proche ; latest : dernier créé ; rotation : alternance |
 | `priority` | false | Force la sélection de l’application (expérimental) |
@@ -37,8 +38,6 @@ Pour le routage room, attribuer les capteurs et afficheurs à leurs pièces dans
 
 [Installation](installation.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Développement](developpement.md) · [Traduction](traduction.md) · [MQTT](mqtt.md) · [Dépannage](depannage.md) · [Recette](tests.md)
 
-## Nouveautés 0.4.0
+## Choix de la source
 
-Le mode `auto` conserve Alexa uniquement. `all` combine Alexa, `timer` et `timer_list`. Les modes `timer` et `timer_list` sélectionnent une source native exclusive. Le nouveau paramètre facultatif `ha_timers` sélectionne les entités natives ; vide = découverte automatique. Seuls les minuteurs actifs sont affichés. Les listes nécessitent Home Assistant 2026.12 et une intégration qui les fournit. La lecture locale `timer_list.get_timers` est effectuée à chaque rafraîchissement si une liste active est sélectionnée. Tester la pause, la reprise, l’ajout de temps, l’annulation, le redémarrage, les réveils Alexa et les anciennes versions HA. Affichage timer validé sur AWTRIX 3 et NG ; timer_list reste expérimental.
-
-https://www.home-assistant.io/integrations/timer_list/
+`auto` reste compatible avec les anciennes automatisations Alexa. `timer` fonctionne sans Alexa. `all` combine les sources. `timer_list` nécessite Home Assistant 2026.12 et un fournisseur compatible ; support expérimental non testé. Les minuteurs natifs en pause ne sont pas affichés.
